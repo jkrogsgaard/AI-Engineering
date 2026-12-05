@@ -28,32 +28,11 @@ See `VERSION` for the current baseline version and `BOOTSTRAP.md` for the canoni
 
 Current version: **v10**.
 
-## Repository model
-
-- `BOOTSTRAP.md` contains the latest canonical baseline.
-- `VERSION` contains the current baseline number.
-- `CHANGELOG.md` summarizes material changes between baseline versions.
-- `migrations/` contains adjacent semantic upgrade guides between versions.
-- `templates/.ai-engineering.yml` is the recommended project-side provenance marker.
-- `AGENTS.md` contains maintenance rules for this repository itself.
-- `MAINTENANCE.md` contains the source-repository radar, self-audit, and subtractive-release procedure.
-- `scripts/verify-release.sh` verifies the release invariant, the maintenance gate, and the distributable skill metadata locally and in CI.
-- `skills/ai-engineering-upgrade/` is a distributable Agent Skills adapter that runs the bootstrap and upgrade audit in a target repository. It is tooling, not baseline content.
-
 ## How projects consume the baseline
 
 Projects should not blindly copy future baseline changes into their local AI instructions.
 
-Instead, each participating repository should record the baseline version and exact upstream source commit it was last reviewed against. When a new baseline is released, perform an upgrade audit:
-
-1. identify the repository's current recorded baseline
-2. read the relevant migration notes through the current version
-3. compose the migration guidance into the desired current target state
-4. inspect the repository's current AI engineering setup
-5. apply only changes that materially improve that repository
-6. preserve project-specific facts, rules, evidence-backed practices, and superior local solutions
-7. verify and ablate the resulting setup
-8. update the repository's baseline marker only after the review succeeds
+Instead, each participating repository records the baseline version and exact upstream source commit it was last reviewed against, using `templates/.ai-engineering.yml`. When a new baseline is released, it performs one upgrade audit across the adjacent migration guides, as described in `BOOTSTRAP.md` section 12.
 
 The baseline version is therefore a **review provenance marker**, not a guarantee that every repository contains identical files.
 
@@ -65,49 +44,11 @@ The baseline version is therefore a **review provenance marker**, not a guarante
 ln -s /path/to/AI-Engineering/skills/ai-engineering-upgrade ~/.claude/skills/ai-engineering-upgrade
 ```
 
-or copy the directory into a repository's `.claude/skills/` (or `.agents/skills/` for tools that read that location). Then invoke `/ai-engineering-upgrade`, or ask the agent to upgrade the repository against this baseline. The skill fetches this repository at an exact commit and follows the canonical `BOOTSTRAP.md`; it duplicates no baseline content, so it does not change when a new baseline is released.
+or copy the directory into a repository's `.claude/skills/` (or `.agents/skills/` for tools that read that location). Then invoke `/ai-engineering-upgrade`, or ask the agent to upgrade the repository against this baseline. The skill fetches this repository at an exact commit and follows the canonical `BOOTSTRAP.md`; it duplicates no baseline content, so it does not change when a new baseline is released. Its bundled `skills/ai-engineering-upgrade/scripts/check-setup.sh` stops in this baseline repository and validates the target's provenance marker.
 
-### Skipped versions
+## Maintaining this repository
 
-Migration guides are adjacent and composable.
-
-A repository moving from v7 directly to v10 should read `v7-to-v8`, `v8-to-v9`, and `v9-to-v10` in order, then perform one focused audit of the net target state.
-
-Do not mechanically recreate obsolete intermediate states. If an earlier migration adds something that a later migration changes or removes, reason about the final current state and make only the changes that still matter.
-
-## Design principles
-
-- one canonical baseline
-- thin project-specific adoption
-- semantic upgrades rather than blind synchronization
-- pre-creation and final ablation
-- deterministic enforcement over prose where practical
-- deterministic control flow for stages that must not be skipped
-- native agent capabilities over custom infrastructure where sufficient
-- the simplest sufficient execution topology
-- shared task ownership when work spans checkouts, machines, or agent tools
-- every persistent instruction must earn its context cost
-- every delegation and coordination boundary must earn its coordination cost
-
-## Releasing a new baseline
-
-A new baseline version should update, at minimum:
-
-1. `BOOTSTRAP.md`
-2. `VERSION`
-3. `CHANGELOG.md`
-4. the relevant adjacent migration guide, for example `migrations/v9-to-v10.md`
-5. `templates/.ai-engineering.yml`
-
-Do not advance the version unless the baseline, migration guidance, changelog, and provenance template describe the same release.
-
-Before release, follow `MAINTENANCE.md`, complete the source self-audit and subtractive review, record `Removed` and `Maintenance review` in the changelog, and run:
-
-```sh
-./scripts/verify-release.sh
-```
-
-Once a baseline has been adopted by a participating project, treat that baseline version as immutable. Further semantic changes belong in the next baseline version.
+`AGENTS.md` holds the repository layout, release invariant, and editing rules. `MAINTENANCE.md` holds the radar, self-audit, subtractive review, and release gate. `./scripts/verify-release.sh` enforces the mechanical checks locally and in CI.
 
 ## License
 

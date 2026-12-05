@@ -1,16 +1,12 @@
 # Baseline maintenance
 
-This runbook maintains the AI Engineering Bootstrap source repository.
-
-It is not part of the bootstrap that participating repositories adopt.
+This runbook maintains the AI Engineering Bootstrap source repository. It is not part of the bootstrap that participating repositories adopt.
 
 ## Boundaries
 
-- `BOOTSTRAP.md` remains the canonical baseline for target repositories.
 - Maintenance work must not turn this repository into an ordinary bootstrap target.
 - Research, radar, and self-audit start read-only.
-- No radar or scheduled task may edit files, advance `VERSION`, create a release, or open a pull request automatically.
-- A baseline release remains an explicit reviewed decision.
+- A baseline release remains an explicit reviewed decision. No radar or scheduled task may edit files, advance `VERSION`, create a release, or open a pull request automatically.
 
 ## Source tiers
 
@@ -74,10 +70,7 @@ During source self-audit:
 - treat `AGENTS.md`, this runbook, the release invariant, migrations, and templates as source-repository requirements
 - prioritize contradictions, duplication, obsolete guidance, stale tool assumptions, unnecessary verbosity, and opportunities to remove or consolidate content
 - report findings before editing
-- do not apply ordinary target-repository adoption steps
-- do not create a root `.ai-engineering.yml`
-- do not treat `templates/` as active project configuration
-- do not create project instruction files, skills, playbooks, or context documents merely because the bootstrap describes them
+- do not apply ordinary target-repository adoption steps: no root `.ai-engineering.yml` (`scripts/verify-release.sh` rejects one), no treating `templates/` as active project configuration, and no project instruction files, skills, playbooks, or context documents created merely because the bootstrap describes them
 - do not advance the baseline version or provenance marker as a consequence of self-audit
 
 If changes are approved, apply them on an isolated branch or worktree and rerun the release verification.
@@ -113,14 +106,6 @@ The maintenance review should record its date, sources checked, self-audit resul
 
 ## Automation behavior
 
-Scheduled radar and self-audit tasks are triggers and reviewers, not release agents.
-
-They must:
-
-- remain read-only
-- report evidence and uncertainty
-- avoid duplicate candidates
-- leave semantic decisions to the reviewed release workflow
-- fail visibly when required sources cannot be checked
+Scheduled radar and self-audit tasks are triggers and reviewers, not release agents. Within the boundaries above, they must report evidence and uncertainty and fail visibly when required sources cannot be checked.
 
 Automation history is operational evidence. The durable release decision belongs in the changelog and pull-request review.
