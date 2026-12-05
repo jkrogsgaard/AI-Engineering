@@ -1,6 +1,6 @@
 #!/bin/sh
-# Deterministic part of an AI Engineering baseline audit. Run from the target repository root.
-# Exit 0: no errors (warnings are audit candidates, not verdicts). Exit 1: invalid provenance marker.
+# Guard and provenance-marker check for an AI Engineering baseline audit. Run from the target repository root.
+# Exit 0: marker valid or absent. Exit 1: invalid provenance marker.
 # Exit 2: this is the baseline source repository. Exit 64: usage error.
 
 set -eu
@@ -27,55 +27,6 @@ if [ -f BOOTSTRAP.md ] && [ -f MAINTENANCE.md ] && [ -f templates/.ai-engineerin
   exit 2
 fi
 
-warn() {
-  printf 'warning: %s\n' "$*"
-}
-
-IFS='
-'
-
-printf 'AI setup inventory:\n'
-inventory=$(find . \( -name .git -o -name node_modules -o -name vendor \) -prune -o -type f \( \
-  -name AGENTS.md -o -name AGENTS.override.md -o -name CLAUDE.md -o -name CLAUDE.local.md \
-  -o -name SKILL.md -o -name PLANS.md -o -name 'AI_*.md' -o -name '*.mdc' \
-  -o -name copilot-instructions.md -o -name '*.instructions.md' -o -name .mcp.json -o -name .ai-engineering.yml \
-  -o -path './.claude/*' -o -path './.codex/*' -o -path './.cursor/rules/*' \) -print | sort)
-if [ -z "$inventory" ]; then
-  printf '  (none)\n'
-else
-  for path in $inventory; do
-    printf '  %6s lines  %s\n' "$(wc -l < "$path" | tr -d ' ')" "${path#./}"
-  done
-fi
-
-# Thresholds and patterns follow BOOTSTRAP.md sections 5.1, 5.3, 5.6, and 11; update them with the baseline.
-for path in $inventory; do
-  case "$path" in
-    */AGENTS.md|*/CLAUDE.md)
-      lines=$(wc -l < "$path" | tr -d ' ')
-      [ "$lines" -lt 150 ] || warn "${path#./} has $lines lines; 150+ is a signal to remove, scope, or relocate content (BOOTSTRAP.md section 5.1)"
-      ;;
-    */AI_*CONTEXT*.md)
-      warn "${path#./} looks like a parallel AI-context document (BOOTSTRAP.md section 5.6)"
-      ;;
-  esac
-done
-
-if [ -f AGENTS.md ] && [ -f CLAUDE.md ] && ! grep -q '@AGENTS.md' CLAUDE.md; then
-  warn 'CLAUDE.md does not import @AGENTS.md; check that it is not a second copy of the instructions (BOOTSTRAP.md section 5.3)'
-fi
-
-for path in $inventory; do
-  case "$path" in
-    *.md|*.mdc)
-      { grep -nE 'CRITICAL|YOU MUST' "$path" || true; grep -niE 'if in doubt|double-check' "$path" || true; } |
-        while IFS= read -r hit; do
-          warn "compensatory-pattern candidate (BOOTSTRAP.md section 11): ${path#./}:$hit"
-        done
-      ;;
-  esac
-done
-
 marker=.ai-engineering.yml
 errors=0
 
@@ -85,11 +36,12 @@ fail() {
 }
 
 field() {
-  sed -n "s/^  $1:[[:space:]]*//p" "$marker" | head -n 1 | sed 's/[[:space:]]*$//; s/^"\(.*\)"$/\1/'
+  sed -n "s/^[[:space:]]\{1,\}$1:[[:space:]]*//p" "$marker" | head -n 1 |
+    sed 's/[[:space:]]#.*$//; s/[[:space:]]*$//; s/^"\(.*\)"$/\1/'
 }
 
 if [ -f "$marker" ]; then
-  grep -qx 'baseline:' "$marker" || fail "missing top-level 'baseline:' key"
+  grep -Eq '^baseline:[[:space:]]*(#.*)?$' "$marker" || fail "missing top-level 'baseline:' key"
   [ "$(field id)" = ai-engineering-bootstrap ] || fail "baseline.id must be ai-engineering-bootstrap"
   [ -n "$(field repository)" ] || fail 'baseline.repository is missing'
 

@@ -54,9 +54,8 @@ skill_dir=<absolute path of this skill's directory>
 sh "$skill_dir/scripts/check-setup.sh"
 ```
 
-It applies the guard above, inventories the existing AI setup, validates
-`.ai-engineering.yml`, and prints the recorded `version` and `source_commit`.
-Its warnings are candidates for the audit in step 4, not verdicts.
+It applies the guard above, validates `.ai-engineering.yml` if present, and
+prints the recorded `version` and `source_commit`.
 
 No marker means this is a first bootstrap, not an upgrade (see step 3).
 
@@ -100,6 +99,9 @@ Compare the recorded version with the fetched `VERSION`:
 Read `$tmp/baseline/BOOTSTRAP.md` and follow it as the canonical audit
 instructions; its rules govern this step. In upgrade mode, the composed
 migration guidance steers what to reassess, preserve, and remove.
+
+"Little to change" is a valid audit result. Do not manufacture changes to
+justify the run.
 
 ### 5. Verify
 
