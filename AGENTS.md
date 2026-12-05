@@ -18,14 +18,17 @@ Do not turn it into a project-specific instruction set or a catalogue of every p
 
 Before advancing a baseline, follow `MAINTENANCE.md`. Run `scripts/verify-release.sh` before declaring a release complete; the same check must pass in CI.
 
-The script checks only this:
+Release invariant: a baseline version must not be advanced unless `BOOTSTRAP.md`, `VERSION`, `CHANGELOG.md`, the migration guide from the previous version, and `templates/.ai-engineering.yml` agree. If one is missing or inconsistent, the release is incomplete.
 
+The script checks:
+
+- the required files exist, the template's marker fields are intact, the workflow runs the script, the current changelog entry is not marked as pending, and each skill's `evals/evals.json` names its skill
 - `BOOTSTRAP.md`, `VERSION`, `README.md`, `CHANGELOG.md`, the migration guide from the previous version, and `templates/.ai-engineering.yml` name the same version
 - the migration chain is continuous, the current guide has its required headings, and the current changelog entry records `Removed` and `Maintenance review`
 - every `vN-to-vM` reference in `BOOTSTRAP.md`, `README.md`, `CHANGELOG.md`, and `migrations/` has a guide
 - `section N` and `sections N and M` in `BOOTSTRAP.md`, the current migration guide, `README.md`, this file, `MAINTENANCE.md`, and skills name an existing `BOOTSTRAP.md` heading
 - relative Markdown links in `README.md`, this file, `MAINTENANCE.md`, `CHANGELOG.md`, `migrations/`, and skills resolve, as do backticked paths in those files whose first directory exists in this repository
-- `BOOTSTRAP.md` repeats no line of 60+ characters, and skills copy no 60+-character `BOOTSTRAP.md` sentence verbatim; only sentences ending in a full stop, question mark, or exclamation mark are compared
+- `BOOTSTRAP.md` repeats no line of 60+ characters, and skills copy no 60+-character `BOOTSTRAP.md` sentence verbatim; text is split into sentences only at a full stop, question mark, or exclamation mark, so a heading or list item without one is joined to the next sentence and a copy inside that joined text goes unnoticed
 - skill frontmatter follows the Agent Skills specification, there is no root `.ai-engineering.yml`, and this file has at most 100 lines
 - `skills/ai-engineering-upgrade/scripts/check-setup.sh` refuses this repository, accepts a marker built from the template, and rejects a branch name as `source_commit`
 
