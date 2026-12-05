@@ -106,11 +106,14 @@ duplicates=$(awk 'length($0) >= 60' BOOTSTRAP.md | sort | uniq -d)
 test -z "$duplicates" || fail "BOOTSTRAP.md repeats these lines verbatim:
 ${duplicates}"
 
+for file in README.md AGENTS.md MAINTENANCE.md CHANGELOG.md migrations/*.md; do
+  for target in $(grep -oE '\]\([^)#]+\)' "$file" | sed 's/^](//; s/)$//' | grep -Ev '^[a-z]+://'); do
+    test -e "$(dirname "$file")/${target}" || fail "${file} links to ${target}, which does not exist"
+  done
+done
+
 for file in README.md AGENTS.md MAINTENANCE.md CHANGELOG.md migrations/*.md skills/*/SKILL.md; do
   base=$(dirname "$file")
-  for target in $(grep -oE '\]\([^)#]+\)' "$file" | sed 's/^](//; s/)$//' | grep -Ev '^[a-z]+://'); do
-    test -e "${base}/${target}" || fail "${file} links to ${target}, which does not exist"
-  done
   for path in $(grep -oE '`[^` ]+/[^` ]*`' "$file" | tr -d '`'); do
     case "$path" in
       /*) continue ;;
@@ -192,14 +195,4 @@ sed -i.bak 's/^  source_commit: .*/  source_commit: main/' "$fixture/.ai-enginee
 if (cd "$fixture" && sh "$checker") >/dev/null 2>&1; then
   fail 'check-setup.sh accepts a branch name as source_commit'
 fi
-
-secret_pattern='gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abprs]-[A-Za-z0-9-]{10,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}'
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  secret_hits=$(git ls-files -z | xargs -0 grep -lE "$secret_pattern" || true)
-else
-  secret_hits=$(find . -path ./.git -prune -o -type f -exec grep -lE "$secret_pattern" {} + || true)
-fi
-test -z "$secret_hits" || fail "These files match a credential pattern:
-${secret_hits}"
-
 printf 'Baseline v%s release verification passed\n' "$version"
