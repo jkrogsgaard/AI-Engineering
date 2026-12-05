@@ -4,6 +4,8 @@
 
 A canonical, versioned baseline for setting up repositories for effective AI-assisted engineering.
 
+The goal is not to copy one fixed repository structure everywhere. The goal is to give each repository the smallest amount of durable context, documentation, tooling, and orchestration that reliably improves engineering work.
+
 ## Quick start
 
 Give your coding agent this prompt:
@@ -42,7 +44,7 @@ The baseline version is therefore a **review provenance marker**, not a guarante
 ln -s /path/to/AI-Engineering/skills/ai-engineering-upgrade ~/.claude/skills/ai-engineering-upgrade
 ```
 
-or copy the directory into a repository's `.claude/skills/` (or `.agents/skills/` for tools that read that location). Then invoke `/ai-engineering-upgrade`, or ask the agent to upgrade the repository against this baseline. The skill fetches this repository at an exact commit and follows the canonical `BOOTSTRAP.md`; it duplicates no baseline content, so it does not change when a new baseline is released. Its bundled `skills/ai-engineering-upgrade/scripts/check-setup.sh` inventories the target's AI setup and validates the provenance marker.
+or copy the directory into a repository's `.claude/skills/` (or `.agents/skills/` for tools that read that location). Then invoke `/ai-engineering-upgrade`, or ask the agent to upgrade the repository against this baseline. The skill fetches this repository at an exact commit and follows the canonical `BOOTSTRAP.md`; it duplicates no baseline content, so it does not change when a new baseline is released. Its bundled `skills/ai-engineering-upgrade/scripts/check-setup.sh` stops in this baseline repository and validates the target's provenance marker.
 
 ## Maintaining this repository
 

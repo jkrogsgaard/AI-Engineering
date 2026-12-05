@@ -97,8 +97,10 @@ A baseline release is incomplete until all of the following are true:
 2. current tool-specific guidance has been checked against primary sources
 3. the release candidate has completed a source self-audit
 4. the subtractive review has been recorded
-5. all findings marked adopt or remove have been resolved or explicitly deferred
-6. `scripts/verify-release.sh` passes locally and in CI; it enforces the mechanical part of the release invariant in `AGENTS.md` and the `Removed` and `Maintenance review` sections of the current `CHANGELOG.md` entry
+5. the current `CHANGELOG.md` entry contains `Removed` and `Maintenance review` sections
+6. all findings marked adopt or remove have been resolved or explicitly deferred
+7. `scripts/verify-release.sh` passes locally and in CI
+8. the release invariant in `AGENTS.md` passes
 
 The maintenance review should record its date, sources checked, self-audit result, material removals or the reason none were justified, and any deferred candidate.
 
